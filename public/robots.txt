@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://naga-radio.netlify.app/sitemap.xml
+Sitemap: https://nagaradio.com/sitemap.xml
