@@ -1,15 +1,8 @@
-import { getApp, getApps, initializeApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
 import firebaseConfig from '../firebase-applet-config.json' with { type: 'json' };
+import { verifyIdToken } from './verifyIdToken.ts';
 
 const hasValidProject =
   Boolean(firebaseConfig.projectId) && firebaseConfig.projectId !== 'remixed-project-id';
-
-const adminApp = hasValidProject
-  ? getApps().length > 0
-    ? getApp()
-    : initializeApp({ projectId: firebaseConfig.projectId })
-  : null;
 
 function escapeHtml(raw: string): string {
   return raw
@@ -27,7 +20,7 @@ export async function notifySubmission(
   authHeader: string | undefined,
   payload: unknown
 ): Promise<{ status: number; body: Record<string, unknown> }> {
-  if (!adminApp) {
+  if (!hasValidProject) {
     return { status: 503, body: { sent: false, reason: 'FIREBASE_NOT_CONFIGURED' } };
   }
 
@@ -40,9 +33,9 @@ export async function notifySubmission(
   let decodedUid = '';
   let decodedEmail = '';
   try {
-    const decoded = await getAuth(adminApp).verifyIdToken(token);
+    const decoded = await verifyIdToken(token, firebaseConfig.projectId);
     decodedUid = decoded.uid;
-    decodedEmail = decoded.email ?? '';
+    decodedEmail = decoded.email;
   } catch {
     return { status: 401, body: { sent: false, reason: 'INVALID_TOKEN' } };
   }

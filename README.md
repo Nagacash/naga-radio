@@ -89,6 +89,7 @@ The sign-in messages in [`src/components/SubmitModal.tsx`](src/components/Submit
 | `pnpm build` | Build for production into `dist/` |
 | `pnpm start` | Serve the production build (run `pnpm build` first) |
 | `pnpm lint` | Type-check the project |
+| `pnpm test` | Test the sign-in token checks |
 | `pnpm preview` | Preview the static build, without the email endpoint |
 
 ## Deployment
