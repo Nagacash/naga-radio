@@ -393,14 +393,14 @@ export function PersistentPlayer({
       />
 
       {/* Main Dock: Bold Graphic Controls + Always-Visible Compliant Mixcloud Mini-Widget */}
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col lg:flex-row lg:items-center gap-2.5 lg:gap-4">
+      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 py-1.5 sm:py-2.5 flex flex-col lg:flex-row lg:items-center gap-1.5 sm:gap-2.5 lg:gap-4">
         {/* Left Zone: Active Set Info + Tactile Transport Buttons */}
         <div className="flex items-center justify-between lg:justify-start gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0 lg:w-[235px]">
             <button
               type="button"
               onClick={() => onOpenDetail(currentMix)}
-              className="w-11 h-11 shrink-0 border-2 border-[#F4C430] bg-[#1E2026] overflow-hidden cursor-pointer"
+              className="hidden sm:block w-11 h-11 shrink-0 border-2 border-[#F4C430] bg-[#1E2026] overflow-hidden cursor-pointer"
               aria-label={`Open details for ${currentMix.title}`}
             >
               <CoverArtwork
@@ -417,7 +417,7 @@ export function PersistentPlayer({
             </button>
 
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-[0.08em] tabular-nums">
+              <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-[0.08em] tabular-nums whitespace-nowrap">
                 <span className={isPlaying ? 'text-[#22C58B]' : 'text-[#F4C430]'}>
                   {isPlaying ? '● ON AIR' : 'READY'}
                 </span>

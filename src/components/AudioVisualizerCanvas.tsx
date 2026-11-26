@@ -270,7 +270,7 @@ export function AudioVisualizerCanvas({
   };
 
   return (
-    <div className="relative w-full h-5 sm:h-6 bg-[#0D0E11] border-b-2 border-[#2A2E37] overflow-hidden select-none">
+    <div className="hidden sm:block relative w-full h-6 bg-[#0D0E11] border-b-2 border-[#2A2E37] overflow-hidden select-none">
       <canvas
         ref={canvasRef}
         onClick={handleCycleMode}

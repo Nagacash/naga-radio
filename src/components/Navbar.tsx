@@ -66,14 +66,14 @@ export function Navbar({
             setMobileMenuOpen(false);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="flex items-center gap-3 whitespace-nowrap shrink-0 group focus-visible:outline-none"
+          className="flex items-center gap-2 sm:gap-3 whitespace-nowrap shrink-0 group focus-visible:outline-none"
         >
           <img
             src="/assets/aistudio/naga-logo_5bd12d3d.png"
             alt="Naga Radio Cobra Emblem"
-            className="w-10 h-10 object-contain object-top shrink-0 transition-transform duration-150 group-hover:scale-105"
+            className="w-8 h-8 sm:w-10 sm:h-10 object-contain object-top shrink-0 transition-transform duration-150 group-hover:scale-105"
           />
-          <span className="font-display text-lg sm:text-xl font-extrabold uppercase tracking-[-0.02em] text-[#121316] group-hover:text-[#2E6BFF] transition-colors">
+          <span className="font-display text-sm sm:text-xl font-extrabold uppercase tracking-[-0.02em] text-[#121316] group-hover:text-[#2E6BFF] transition-colors">
             NAGA RADIO
           </span>
         </a>
@@ -177,7 +177,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenSubmit}
-            className="px-4 py-2 text-xs font-display font-extrabold uppercase tracking-[0.04em] bg-[#FF5A36] text-[#121316] border-2 border-[#121316] shadow-[3px_3px_0px_#121316] hover:bg-[#F4C430] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all whitespace-nowrap shrink-0 cursor-pointer min-h-[40px]"
+            className="px-2.5 sm:px-4 py-2 text-[11px] sm:text-xs font-display font-extrabold uppercase tracking-[0.04em] bg-[#FF5A36] text-[#121316] border-2 border-[#121316] shadow-[3px_3px_0px_#121316] hover:bg-[#F4C430] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all whitespace-nowrap shrink-0 cursor-pointer min-h-[40px]"
           >
             SUBMIT A MIX
           </button>

@@ -106,17 +106,17 @@ export function LandingPage({
   };
 
   return (
-    <div className="py-6 sm:py-10 space-y-10 sm:space-y-12">
+    <div className="py-3 sm:py-10 space-y-10 sm:space-y-12">
       {/* 1. SWAGGY COMIC SPLASH HERO */}
       <section aria-labelledby="landing-hero-title">
         <div className="border-[3px] border-[#121316] bg-[#FFFDF7] shadow-[8px_8px_0px_#121316] overflow-hidden">
           {/* Top Zine Issue Header Strip */}
-          <div className="bg-[#121316] text-[#FAF5E8] border-b-[3px] border-[#121316] px-5 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3 font-mono text-xs font-bold uppercase tracking-[0.08em]">
+          <div className="bg-[#121316] text-[#FAF5E8] border-b-[3px] border-[#121316] px-4 sm:px-8 py-2 sm:py-3 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] sm:text-xs font-bold uppercase tracking-[0.08em]">
             <div className="flex items-center gap-2.5 text-[#F4C430]">
               <Radio className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>NAGA RADIO HUB · INDEPENDENT SELECTOR ZINE</span>
             </div>
-            <span className="text-[#FAF5E8]/80 tabular-nums">
+            <span className="hidden sm:inline text-[#FAF5E8]/80 tabular-nums">
               {allMixes.length} CURATED SETS · OFFICIAL EMBEDS ONLY
             </span>
           </div>
@@ -124,15 +124,15 @@ export function LandingPage({
           {/* Main 2-Column Hero Split */}
           <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
             {/* Left Typography & CTA Column */}
-            <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-between gap-8 relative">
-              <div className="space-y-6">
+            <div className="lg:col-span-7 p-4 sm:p-10 lg:p-12 flex flex-col justify-between gap-5 sm:gap-8 relative">
+              <div className="space-y-3 sm:space-y-6">
                 <div className="inline-block px-3 py-1 bg-[#F4C430] border-2 border-[#121316] shadow-[3px_3px_0px_#121316] font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#121316]">
                   WELCOME TO THE BOOTH
                 </div>
 
                 <h1
                   id="landing-hero-title"
-                  className="font-display text-4xl sm:text-5xl lg:text-[60px] font-extrabold uppercase tracking-[-0.03em] leading-[0.98] text-[#121316] text-balance"
+                  className="font-display text-[28px] sm:text-5xl lg:text-[60px] font-extrabold uppercase tracking-[-0.03em] leading-[0.98] text-[#121316] text-balance"
                 >
                   RAW SELECTORS.{' '}
                   <span className="inline-block bg-[#2E6BFF] text-white px-2.5 py-0.5 border-2 border-[#121316] shadow-[4px_4px_0px_#121316] my-1">
@@ -141,7 +141,7 @@ export function LandingPage({
                   ZERO ALGORITHMS.
                 </h1>
 
-                <p className="text-base sm:text-lg leading-relaxed text-[#4B525C] max-w-2xl font-medium">
+                <p className="text-sm sm:text-lg leading-relaxed text-[#4B525C] max-w-2xl font-medium">
                   Naga Radio Hub is a colorful digital crate built for heads who still care about the blend. Spin hand-picked{' '}
                   <strong className="text-[#121316]">Mixcloud</strong> &amp;{' '}
                   <strong className="text-[#121316]">SoundCloud</strong> broadcasts spanning Roots Reggae, Dub, Amapiano, Shatta, Salsa, Cumbia, Soulful House, and Hip-Hop—straight from the DJs who pressed play.
@@ -154,7 +154,7 @@ export function LandingPage({
                   <button
                     type="button"
                     onClick={() => onEnterHub('ALL')}
-                    className="inline-flex items-center gap-2.5 px-7 py-4 bg-[#FF5A36] text-[#121316] border-[3px] border-[#121316] shadow-[5px_5px_0px_#121316] hover:bg-[#F4C430] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none font-display text-sm sm:text-base font-extrabold uppercase tracking-[0.04em] transition-all cursor-pointer min-h-[48px] whitespace-nowrap"
+                    className="inline-flex items-center gap-2.5 px-5 py-3 sm:px-7 sm:py-4 bg-[#FF5A36] text-[#121316] border-[3px] border-[#121316] shadow-[5px_5px_0px_#121316] hover:bg-[#F4C430] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none font-display text-sm sm:text-base font-extrabold uppercase tracking-[0.04em] transition-all cursor-pointer min-h-[48px] whitespace-nowrap"
                   >
                     ENTER THE CRATES
                     <ArrowRight className="w-5 h-5" aria-hidden="true" />
