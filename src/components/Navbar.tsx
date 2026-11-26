@@ -56,7 +56,7 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-30 border-b-[3px] border-[#121316] bg-[#FAF5E8]/95 backdrop-blur-sm">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 lg:gap-8">
+      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4 lg:gap-8">
         {/* Zone 1: User's Naga Cobra Logo + Bold Wordmark */}
         <a
           href="#top"
@@ -120,7 +120,7 @@ export function Navbar({
         </nav>
 
         {/* Zone 3: Live Status + Admin Auth + Comic CTA Button */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <div className="hidden xl:flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.06em] text-[#121316] whitespace-nowrap shrink-0">
             <span
               aria-hidden="true"

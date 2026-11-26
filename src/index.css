@@ -20,6 +20,9 @@
     color: #121316;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    /* Lock sideways panning. `clip` keeps the sticky header working, unlike `hidden`. */
+    overflow-x: clip;
+    overscroll-behavior-x: none;
   }
 
   body {
@@ -27,12 +30,20 @@
     background-image: radial-gradient(rgba(18, 19, 22, 0.085) 1px, transparent 1px);
     background-size: 16px 16px;
     color: #121316;
-    overflow-x: hidden;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
   }
 
   :focus-visible {
     outline: 3px solid #2E6BFF;
     outline-offset: 2px;
+  }
+}
+
+/* iOS Safari zooms into fields under 16px, which then lets the page be dragged sideways. */
+@media (max-width: 1023px) and (pointer: coarse), (max-width: 639px) {
+  input, select, textarea {
+    font-size: 16px;
   }
 }
 

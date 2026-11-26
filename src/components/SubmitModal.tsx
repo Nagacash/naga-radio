@@ -361,7 +361,7 @@ export function SubmitModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#FFFDF7] border-[3px] border-[#121316] shadow-[8px_8px_0px_#121316] text-[#121316]"
+        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden overscroll-contain bg-[#FFFDF7] border-[3px] border-[#121316] shadow-[8px_8px_0px_#121316] text-[#121316]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header & Mode Switch */}
@@ -754,20 +754,20 @@ export function SubmitModal({
               <span className="block text-[11px] font-mono font-bold uppercase tracking-[0.08em] text-[#121316]">
                 MIXCLOUD OR SOUNDCLOUD URL * (AUTO-FILLS)
               </span>
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="url"
                   required
                   value={mixUrl}
                   onChange={(e) => setMixUrl(e.target.value)}
                   placeholder="https://www.mixcloud.com/dj/show-name/"
-                  className="flex-1 px-3 py-2.5 bg-white border-2 border-[#121316] text-sm font-mono text-[#121316] placeholder:text-[#7A838F] focus:bg-[#FAF5E8] focus:outline-none"
+                  className="sm:flex-1 min-w-0 px-3 py-2.5 bg-white border-2 border-[#121316] text-sm font-mono text-[#121316] placeholder:text-[#7A838F] focus:bg-[#FAF5E8] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => void runAutoFill(mixUrl)}
                   disabled={autoFillLoading || !validateSourceUrl(mixUrl)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#F4C430] disabled:opacity-50 text-[#121316] border-2 border-[#121316] shadow-[2px_2px_0px_#121316] hover:bg-[#22C58B] font-mono text-xs font-bold uppercase tracking-[0.05em] cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
+                  className="inline-flex items-center justify-center min-h-[44px] gap-1.5 px-3.5 py-2 bg-[#F4C430] disabled:opacity-50 text-[#121316] border-2 border-[#121316] shadow-[2px_2px_0px_#121316] hover:bg-[#22C58B] font-mono text-xs font-bold uppercase tracking-[0.05em] cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
                 >
                   {autoFillLoading ? (
                     <>

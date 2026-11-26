@@ -42,12 +42,12 @@ export function MixDetailModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl max-h-[88vh] overflow-y-auto bg-[#FFFDF7] border-[3px] border-[#121316] shadow-[8px_8px_0px_#121316] text-[#121316]"
+        className="w-full max-w-4xl max-h-[88vh] overflow-y-auto overflow-x-hidden overscroll-contain bg-[#FFFDF7] border-[3px] border-[#121316] shadow-[8px_8px_0px_#121316] text-[#121316]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Modal Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-5 sm:px-6 py-3.5 bg-[#F4C430] border-b-[3px] border-[#121316]">
-          <div className="flex items-center gap-2.5 text-xs font-mono font-bold uppercase tracking-[0.08em] text-[#121316] tabular-nums">
+          <div className="flex flex-wrap items-center min-w-0 gap-x-2.5 gap-y-1 text-xs font-mono font-bold uppercase tracking-[0.08em] text-[#121316] tabular-nums">
             <span>ISSUE {mix.episode}</span>
             <span aria-hidden="true">·</span>
             <span>{mix.shelf}</span>
