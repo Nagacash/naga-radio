@@ -29,10 +29,9 @@ export function CoverArtwork({
 
   useEffect(() => {
     setHasError(false);
-    if (src) {
-      setResolvedSrc(src);
-      return;
-    }
+    // Reset first, so the previous mix's cover never lingers while the new one loads.
+    setResolvedSrc(src || '');
+    if (src) return;
 
     let cancelled = false;
     if (cloudcastKey) {
@@ -41,8 +40,6 @@ export function CoverArtwork({
           setResolvedSrc(url);
         }
       });
-    } else {
-      setResolvedSrc('');
     }
 
     return () => {

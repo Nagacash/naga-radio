@@ -707,7 +707,7 @@ export default function App() {
           <LandingPage
             allMixes={allMixes}
             featuredMix={featuredMix}
-            activeMixId={currentMix.id}
+            currentMix={currentMix}
             isPlaying={isPlaying}
             onEnterHub={handleEnterHub}
             onSurpriseSpin={handleSurpriseSpin}

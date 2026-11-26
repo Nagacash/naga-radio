@@ -6,7 +6,7 @@ import { CoverArtwork } from './CoverArtwork';
 interface LandingPageProps {
   allMixes: MixItem[];
   featuredMix: MixItem;
-  activeMixId: string;
+  currentMix: MixItem;
   isPlaying: boolean;
   onEnterHub: (genre?: MoodGenre, search?: string, scene?: SceneCrate) => void;
   onSurpriseSpin: () => void;
@@ -86,7 +86,7 @@ function getCrossGenreSpotlight(mixes: MixItem[]): MixItem[] {
 export function LandingPage({
   allMixes,
   featuredMix,
-  activeMixId,
+  currentMix,
   isPlaying,
   onEnterHub,
   onSurpriseSpin,
@@ -98,6 +98,7 @@ export function LandingPage({
   const [heroSearch, setHeroSearch] = useState('');
   const spotlightMixes = getCrossGenreSpotlight(allMixes);
   const uniqueLocationsCount = new Set(allMixes.map((m) => m.location)).size;
+  const activeMixId = currentMix.id;
   const isFeaturedPlaying = activeMixId === featuredMix.id && isPlaying;
 
   const handleHeroSearch = (e: FormEvent) => {
@@ -269,33 +270,33 @@ export function LandingPage({
                       ON DECK RIGHT NOW
                     </p>
                     <p className="font-display text-lg sm:text-xl font-extrabold uppercase tracking-tight text-white truncate">
-                      {featuredMix.djName}
+                      {currentMix.djName}
                     </p>
-                    <p className="text-xs text-[#FAF5E8]/80 truncate">{featuredMix.title}</p>
+                    <p className="text-xs text-[#FAF5E8]/80 truncate">{currentMix.title}</p>
                   </div>
                 </div>
               </div>
 
               {/* Featured Sleeve Preview Card */}
               <div
-                onClick={() => onOpenDetail(featuredMix)}
+                onClick={() => onOpenDetail(currentMix)}
                 className="relative z-10 flex-1 min-h-[240px] border-[3px] border-[#121316] bg-[#121316] shadow-[5px_5px_0px_#121316] overflow-hidden cursor-pointer group flex flex-col"
               >
                 <div className="relative flex-1 overflow-hidden">
                   <CoverArtwork
-                    src={featuredMix.coverArt}
-                    cloudcastKey={featuredMix.cloudcastKey}
-                    alt={`${featuredMix.title} by ${featuredMix.djName}`}
-                    title={featuredMix.title}
-                    djName={featuredMix.djName}
-                    episode={featuredMix.episode}
-                    fallbackHue={featuredMix.coverFallbackHue}
+                    src={currentMix.coverArt}
+                    cloudcastKey={currentMix.cloudcastKey}
+                    alt={`${currentMix.title} by ${currentMix.djName}`}
+                    title={currentMix.title}
+                    djName={currentMix.djName}
+                    episode={currentMix.episode}
+                    fallbackHue={currentMix.coverFallbackHue}
                     className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                   />
                 </div>
                 <div className="px-4 py-2.5 bg-[#FFFDF7] border-t-2 border-[#121316] flex items-center justify-between gap-3 text-xs font-mono font-bold uppercase tracking-[0.06em] text-[#121316]">
                   <span className="truncate">
-                    {featuredMix.episode} · {featuredMix.genre}
+                    {currentMix.episode} · {currentMix.genre}
                   </span>
                   <span className="text-[#2E6BFF] shrink-0">INSPECT SET ↗</span>
                 </div>
