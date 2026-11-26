@@ -1,0 +1,305 @@
+{
+  "entities": {
+    "Submission": {
+      "title": "Submission",
+      "description": "A DJ mix submitted for curator approval on Naga Radio Hub.",
+      "type": "object",
+      "properties": {
+        "ticketId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "submittedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "submittedByEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "djName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "mixTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "mixUrl": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500,
+          "pattern": "^https://"
+        },
+        "cloudcastKey": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "creatorProfileUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "coverArt": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "genre": {
+          "type": "string",
+          "enum": [
+            "ELECTRONIC",
+            "AMBIENT / DUB",
+            "HIP-HOP / SOUL",
+            "CLUB / TECHNO",
+            "LATE NIGHT"
+          ]
+        },
+        "bpm": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "duration": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "durationSeconds": {
+          "type": "number"
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 10 genre/scene tags."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "senderEmail": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["Mixcloud", "SoundCloud"]
+        },
+        "submittedAt": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "declined"]
+        },
+        "reviewedByEmail": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ticketId",
+        "submittedByUid",
+        "djName",
+        "mixTitle",
+        "mixUrl",
+        "genre",
+        "platform",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ApprovedMix": {
+      "title": "ApprovedMix",
+      "description": "A curator-approved community mix published into live Naga Radio Hub rotation.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "episode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 20
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "djName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "curatorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["mixcloud", "soundcloud"]
+        },
+        "cloudcastKey": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "embedUrl": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500,
+          "pattern": "^https://"
+        },
+        "creatorProfileUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "coverArt": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "coverFallbackHue": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "genre": {
+          "type": "string",
+          "enum": [
+            "ELECTRONIC",
+            "AMBIENT / DUB",
+            "HIP-HOP / SOUL",
+            "CLUB / TECHNO",
+            "LATE NIGHT"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 10 genre/scene tags."
+        },
+        "shelf": {
+          "type": "string",
+          "enum": ["ROTATION", "NEW ARRIVALS", "DEEP CUTS"]
+        },
+        "bpm": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "duration": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "durationSeconds": {
+          "type": "number"
+        },
+        "recordedDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "curatorNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "approvedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "approvedByEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "sourceTicketId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "episode",
+        "title",
+        "djName",
+        "platform",
+        "embedUrl",
+        "genre",
+        "shelf",
+        "approvedByUid",
+        "createdAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Delegated curator admin record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "grantedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "grantedByUid", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/submissions/{ticketId}": {
+      "schema": {
+        "$ref": "#/entities/Submission"
+      },
+      "description": "Pending and reviewed mix submissions with PII isolated to the submitter and curator admins."
+    },
+    "/approvedMixes/{mixId}": {
+      "schema": {
+        "$ref": "#/entities/ApprovedMix"
+      },
+      "description": "Publicly readable community mixes approved into live rotation by an authenticated curator admin."
+    },
+    "/admins/{uid}": {
+      "schema": {
+        "$ref": "#/entities/AdminRole"
+      },
+      "description": "Curator admin authorization records managed by bootstrapped admin emails."
+    }
+  }
+}

@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-paper: #FAF5E8;
+  --color-ink: #121316;
+  --color-cobra-gold: #F4C430;
+  --color-pop-coral: #FF5A36;
+  --color-pop-blue: #2E6BFF;
+  --color-pop-mint: #22C58B;
+  --color-pop-violet: #9333EA;
+}
+
+@layer base {
+  html {
+    background-color: #FAF5E8;
+    color: #121316;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #FAF5E8;
+    background-image: radial-gradient(rgba(18, 19, 22, 0.085) 1px, transparent 1px);
+    background-size: 16px 16px;
+    color: #121316;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 3px solid #2E6BFF;
+    outline-offset: 2px;
+  }
+}
+
+.comic-halftone-overlay {
+  background-image: radial-gradient(rgba(244, 196, 48, 0.22) 1.2px, transparent 1.2px);
+  background-size: 10px 10px;
+}
+
+/* Custom comic-ink scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FAF5E8;
+  border-left: 2px solid #121316;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #121316;
+  border: 2px solid #FAF5E8;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #FF5A36;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

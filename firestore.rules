@@ -1,0 +1,287 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Zero-lookup bootstrapped admin check (safe inside `allow list` without get()/exists())
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email is string &&
+        (
+          request.auth.token.email.lower() == 'sonic13.ch@gmail.com' ||
+          request.auth.token.email.lower() == 'sonic13.ch@googlemail.com' ||
+          request.auth.token.email.lower() == 'maurice@nagacodex.cloud'
+        );
+    }
+
+    // Full admin check including delegated /admins/{uid} records (single-doc operations only)
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidGenre(val) {
+      return val is string && val in [
+        'ELECTRONIC',
+        'AMBIENT / DUB',
+        'HIP-HOP / SOUL',
+        'CLUB / TECHNO',
+        'LATE NIGHT'
+      ];
+    }
+
+    function isValidTags(tags) {
+      return tags is list &&
+        tags.size() >= 1 &&
+        tags.size() <= 10 &&
+        tags[0] is string &&
+        tags[0].size() <= 60;
+    }
+
+    // Submission Validation Blueprint
+    function isValidSubmission(data) {
+      return data.keys().hasAll([
+          'ticketId',
+          'submittedByUid',
+          'djName',
+          'mixTitle',
+          'mixUrl',
+          'genre',
+          'platform',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ticketId',
+          'submittedByUid',
+          'submittedByEmail',
+          'djName',
+          'mixTitle',
+          'mixUrl',
+          'cloudcastKey',
+          'creatorProfileUrl',
+          'coverArt',
+          'genre',
+          'bpm',
+          'duration',
+          'durationSeconds',
+          'tags',
+          'notes',
+          'senderEmail',
+          'platform',
+          'submittedAt',
+          'status',
+          'reviewedByEmail',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ticketId) &&
+        data.submittedByUid is string &&
+        data.submittedByUid.size() >= 1 &&
+        data.submittedByUid.size() <= 128 &&
+        (!('submittedByEmail' in data) || (data.submittedByEmail is string && data.submittedByEmail.size() <= 254)) &&
+        data.djName is string && data.djName.size() >= 1 && data.djName.size() <= 120 &&
+        data.mixTitle is string && data.mixTitle.size() >= 1 && data.mixTitle.size() <= 200 &&
+        data.mixUrl is string && data.mixUrl.size() >= 10 && data.mixUrl.size() <= 500 && data.mixUrl.matches('^https://.*') &&
+        (!('cloudcastKey' in data) || (data.cloudcastKey is string && data.cloudcastKey.size() <= 300)) &&
+        (!('creatorProfileUrl' in data) || (data.creatorProfileUrl is string && data.creatorProfileUrl.size() <= 500)) &&
+        (!('coverArt' in data) || (data.coverArt is string && data.coverArt.size() <= 600)) &&
+        isValidGenre(data.genre) &&
+        (!('bpm' in data) || (data.bpm is string && data.bpm.size() <= 40)) &&
+        (!('duration' in data) || (data.duration is string && data.duration.size() <= 20)) &&
+        (!('durationSeconds' in data) || (data.durationSeconds is int || data.durationSeconds is float)) &&
+        (!('tags' in data) || isValidTags(data.tags)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+        (!('senderEmail' in data) || (data.senderEmail is string && data.senderEmail.size() <= 254)) &&
+        data.platform is string && data.platform in ['Mixcloud', 'SoundCloud'] &&
+        (!('submittedAt' in data) || (data.submittedAt is string && data.submittedAt.size() <= 20)) &&
+        data.status is string && data.status in ['pending', 'approved', 'declined'] &&
+        (!('reviewedByEmail' in data) || (data.reviewedByEmail is string && data.reviewedByEmail.size() <= 254)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // ApprovedMix Validation Blueprint
+    function isValidApprovedMix(data) {
+      return data.keys().hasAll([
+          'id',
+          'episode',
+          'title',
+          'djName',
+          'platform',
+          'embedUrl',
+          'genre',
+          'shelf',
+          'approvedByUid',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'episode',
+          'title',
+          'djName',
+          'curatorName',
+          'location',
+          'platform',
+          'cloudcastKey',
+          'embedUrl',
+          'creatorProfileUrl',
+          'coverArt',
+          'coverFallbackHue',
+          'genre',
+          'tags',
+          'shelf',
+          'bpm',
+          'duration',
+          'durationSeconds',
+          'recordedDate',
+          'curatorNote',
+          'approvedByUid',
+          'approvedByEmail',
+          'sourceTicketId',
+          'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.episode is string && data.episode.size() >= 3 && data.episode.size() <= 20 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.djName is string && data.djName.size() >= 1 && data.djName.size() <= 120 &&
+        (!('curatorName' in data) || (data.curatorName is string && data.curatorName.size() <= 120)) &&
+        (!('location' in data) || (data.location is string && data.location.size() <= 120)) &&
+        data.platform is string && data.platform in ['mixcloud', 'soundcloud'] &&
+        (!('cloudcastKey' in data) || (data.cloudcastKey is string && data.cloudcastKey.size() <= 300)) &&
+        data.embedUrl is string && data.embedUrl.size() >= 10 && data.embedUrl.size() <= 500 && data.embedUrl.matches('^https://.*') &&
+        (!('creatorProfileUrl' in data) || (data.creatorProfileUrl is string && data.creatorProfileUrl.size() <= 500)) &&
+        (!('coverArt' in data) || (data.coverArt is string && data.coverArt.size() <= 600)) &&
+        (!('coverFallbackHue' in data) || (data.coverFallbackHue is string && data.coverFallbackHue.size() <= 120)) &&
+        isValidGenre(data.genre) &&
+        (!('tags' in data) || isValidTags(data.tags)) &&
+        data.shelf is string && data.shelf in ['ROTATION', 'NEW ARRIVALS', 'DEEP CUTS'] &&
+        (!('bpm' in data) || (data.bpm is string && data.bpm.size() <= 40)) &&
+        (!('duration' in data) || (data.duration is string && data.duration.size() <= 20)) &&
+        (!('durationSeconds' in data) || (data.durationSeconds is int || data.durationSeconds is float)) &&
+        (!('recordedDate' in data) || (data.recordedDate is string && data.recordedDate.size() <= 20)) &&
+        (!('curatorNote' in data) || (data.curatorNote is string && data.curatorNote.size() <= 500)) &&
+        data.approvedByUid is string && data.approvedByUid.size() >= 1 && data.approvedByUid.size() <= 128 &&
+        (!('approvedByEmail' in data) || (data.approvedByEmail is string && data.approvedByEmail.size() <= 254)) &&
+        (!('sourceTicketId' in data) || (data.sourceTicketId is string && data.sourceTicketId.size() <= 64)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminRole(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'grantedByUid', 'grantedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'role', 'grantedByUid', 'grantedAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.role == 'admin' &&
+        data.grantedByUid is string && data.grantedByUid.size() >= 1 && data.grantedByUid.size() <= 128 &&
+        data.grantedAt is timestamp;
+    }
+
+    // /submissions/{ticketId} — PII-isolated DJ submission queue
+    match /submissions/{ticketId} {
+      allow get: if isSignedIn() && isValidId(ticketId) && (
+        existing().submittedByUid == request.auth.uid || isAdmin()
+      );
+
+      allow list: if isSignedIn() && (
+        isBootstrappedAdmin() || existing().submittedByUid == request.auth.uid
+      );
+
+      allow create: if isVerifiedUser() &&
+        isValidId(ticketId) &&
+        isValidSubmission(incoming()) &&
+        incoming().ticketId == ticketId &&
+        incoming().submittedByUid == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(ticketId) &&
+        isValidSubmission(incoming()) &&
+        incoming().ticketId == existing().ticketId &&
+        incoming().submittedByUid == existing().submittedByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().submittedByUid == request.auth.uid &&
+            existing().status == 'pending' &&
+            incoming().status == 'pending' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'bpm', 'genre', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(ticketId) && (
+        isAdmin() || existing().submittedByUid == request.auth.uid
+      );
+    }
+
+    // /approvedMixes/{mixId} — Public curated community mixes (admin-write only)
+    match /approvedMixes/{mixId} {
+      allow get: if isValidId(mixId);
+      allow list: if true;
+
+      allow create: if isAdmin() &&
+        isValidId(mixId) &&
+        isValidApprovedMix(incoming()) &&
+        incoming().id == mixId &&
+        incoming().approvedByUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(mixId) &&
+        isValidApprovedMix(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().approvedByUid == existing().approvedByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'djName', 'curatorName', 'location', 'genre', 'tags', 'shelf', 'bpm', 'curatorNote', 'coverArt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(mixId);
+    }
+
+    // /admins/{uid} — Admin RBAC records controlled by bootstrapped admins
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isBootstrappedAdmin());
+      allow list: if isBootstrappedAdmin();
+
+      allow create: if isBootstrappedAdmin() &&
+        isValidId(uid) &&
+        isValidAdminRole(incoming()) &&
+        incoming().uid == uid &&
+        incoming().grantedByUid == request.auth.uid &&
+        incoming().grantedAt == request.time;
+
+      allow update: if false;
+      allow delete: if isBootstrappedAdmin() && isValidId(uid);
+    }
+  }
+}

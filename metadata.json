@@ -1,0 +1,6 @@
+{
+  "name": "Naga Radio Hub",
+  "description": "Curated online radio and DJ mix discovery hub with multi-source Mixcloud and SoundCloud playback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
