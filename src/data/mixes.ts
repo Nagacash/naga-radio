@@ -137,7 +137,6 @@ export const curatedMixes: MixItem[] = [
     duration: '60:00',
     durationSeconds: 3600,
     recordedDate: '2026-11-26',
-    isFeatured: true,
     curatorNote:
       'High-voltage Cumbia and Quebraditas party rotation mixed by DJ Zapp—driving accordion hooks, punchy brass rhythms, and non-stop dancefloor celebration.',
     tracklist: [
@@ -543,6 +542,7 @@ export const curatedMixes: MixItem[] = [
     genre: 'AMBIENT / DUB',
     tags: ['K2K Radio', 'Freestyle Series', 'Reggae'],
     shelf: 'ROTATION',
+    isFeatured: true,
     bpm: '88 BPM',
     duration: '60:00',
     durationSeconds: 3600,
