@@ -95,7 +95,7 @@ export function MixGrid({
 
           <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
             {/* Search Box */}
-            <div className="relative flex-1 sm:w-64 lg:w-72">
+            <div className="relative w-full sm:w-64 lg:w-72 sm:flex-1">
               <Search
                 className="w-4 h-4 text-[#121316] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
