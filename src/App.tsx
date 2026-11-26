@@ -20,6 +20,7 @@ import {
   SceneCrate,
   ShelfSection,
 } from './data/mixes';
+import { matchesSearch } from '../shared/search';
 import { Navbar } from './components/Navbar';
 import { FeaturedHero } from './components/FeaturedHero';
 import { MixGrid } from './components/MixGrid';
@@ -277,14 +278,11 @@ export default function App() {
   }, [authReady, authUser, isAdmin]);
 
   const filteredMixes = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
     return allMixes.filter((mix) => {
       const shelfMatch = activeShelf === 'ALL SETS' || mix.shelf === activeShelf;
       const genreMatch = selectedGenre === 'ALL' || mix.genre === selectedGenre;
       const sceneMatch = matchesSceneCrate(mix, selectedScene);
       if (!shelfMatch || !genreMatch || !sceneMatch) return false;
-      if (!q) return true;
-
       const haystack = [
         mix.episode,
         mix.title,
@@ -295,10 +293,9 @@ export default function App() {
         ...mix.tags,
         ...mix.tracklist.flatMap((t) => [t.artist, t.title, t.label ?? '']),
       ]
-        .join(' ')
-        .toLowerCase();
+        .join(' ');
 
-      return haystack.includes(q);
+      return matchesSearch(haystack, searchQuery);
     });
   }, [allMixes, activeShelf, selectedGenre, selectedScene, searchQuery]);
 
@@ -390,10 +387,46 @@ export default function App() {
     setSearchQuery('');
   }, []);
 
-  const handleSelectShelf = useCallback((shelf: ShelfSection) => {
-    setActiveView('hub');
-    setActiveShelf(shelf);
+  // One filter at a time: stacked filters could silently empty the list.
+  const clearFilters = useCallback(() => {
+    setActiveShelf('ALL SETS');
+    setSelectedGenre('ALL');
+    setSelectedScene('ALL SCENES');
+    setSearchQuery('');
   }, []);
+
+  const handleSelectGenre = useCallback(
+    (genre: MoodGenre) => {
+      clearFilters();
+      setSelectedGenre(genre);
+    },
+    [clearFilters]
+  );
+
+  const handleSelectScene = useCallback(
+    (scene: SceneCrate) => {
+      clearFilters();
+      setSelectedScene(scene);
+    },
+    [clearFilters]
+  );
+
+  const handleSearchChange = useCallback(
+    (query: string) => {
+      if (query.trim()) clearFilters();
+      setSearchQuery(query);
+    },
+    [clearFilters]
+  );
+
+  const handleSelectShelf = useCallback(
+    (shelf: ShelfSection) => {
+      setActiveView('hub');
+      clearFilters();
+      setActiveShelf(shelf);
+    },
+    [clearFilters]
+  );
 
   const handleEnterHub = useCallback(
     (genre: MoodGenre = 'ALL', search = '', scene: SceneCrate = 'ALL SCENES') => {
@@ -705,12 +738,12 @@ export default function App() {
             <MixGrid
               mixes={filteredMixes}
               selectedGenre={selectedGenre}
-              onSelectGenre={setSelectedGenre}
+              onSelectGenre={handleSelectGenre}
               selectedScene={selectedScene}
-              onSelectScene={setSelectedScene}
+              onSelectScene={handleSelectScene}
               activeShelf={activeShelf}
               searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
+              onSearchChange={handleSearchChange}
               onSurpriseSpin={handleSurpriseSpin}
               onResetFilters={handleResetFilters}
               activeMixId={currentMix.id}
