@@ -171,7 +171,8 @@ export function PersistentPlayer({
     if (nextKey !== loadedCloudcastKeyRef.current) {
       loadedCloudcastKeyRef.current = nextKey;
       try {
-        widget.load(nextKey, true);
+        // Only autoplay after the listener has pressed play at least once.
+        widget.load(nextKey, playTriggerNonce > 0);
       } catch {
         setWidgetError('Could not load Mixcloud set.');
       }

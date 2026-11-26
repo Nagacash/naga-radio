@@ -61,9 +61,10 @@ export default function App() {
     [approvedMixes]
   );
 
+  // Newest approved mix leads the landing page (approvedMixes is sorted newest first).
   const featuredMix = useMemo(
-    () => allMixes.find((mix) => mix.isFeatured) ?? allMixes[0],
-    [allMixes]
+    () => approvedMixes[0] ?? allMixes.find((mix) => mix.isFeatured) ?? allMixes[0],
+    [approvedMixes, allMixes]
   );
 
   const [activeView, setActiveView] = useState<'landing' | 'hub' | 'policy'>('landing');
@@ -76,6 +77,11 @@ export default function App() {
   const [playTriggerNonce, setPlayTriggerNonce] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [radioFlow, setRadioFlow] = useState(true);
+
+  // Approved mixes load after first render: follow the featured mix until the listener presses play.
+  useEffect(() => {
+    if (playTriggerNonce === 0) setCurrentMix(featuredMix);
+  }, [featuredMix, playTriggerNonce]);
   const [queue, setQueue] = useState<MixItem[]>([]);
 
   const [detailMix, setDetailMix] = useState<MixItem | null>(null);
