@@ -93,18 +93,27 @@ The sign-in messages in [`src/components/SubmitModal.tsx`](src/components/Submit
 
 ## Deployment
 
-Use a host that runs Node.js. Static hosting such as GitHub Pages cannot run the email endpoint.
+### Netlify
 
-1. Set the environment variables above.
-2. Install dependencies and run `pnpm build`.
-3. Start the server with `pnpm start`.
+[`netlify.toml`](netlify.toml) sets the build command, publish folder and page routing. The email endpoint runs as a [Netlify Function](netlify/functions/notify-submission.ts).
+
+1. In Netlify, import this repository.
+2. Under **Site configuration → Environment variables**, add `RESEND_API_KEY` (mark it as secret), `SUBMISSION_NOTIFY_EMAIL`, `RESEND_FROM_EMAIL` and `APP_URL`. Enter values without quotation marks.
+3. Deploy. Redeploy after changing a variable.
+4. Add your Netlify domain, without `https://`, to Firebase under **Authentication → Settings → Authorized domains**.
+
+### Other Node.js hosts
+
+Set the environment variables, run `pnpm build`, then `pnpm start`. Static-only hosting such as GitHub Pages cannot run the email endpoint.
 
 > **Before launch:** add rate limiting to `POST /api/notify-submission`. It requires a signed-in user but does not currently limit how often they can call it.
 
 ## Project structure
 
 ```text
-├── server.ts          # Express server and email endpoint
+├── server.ts          # Express server (local and Node hosts)
+├── shared/            # Email notification logic
+├── netlify/functions/ # Email endpoint on Netlify
 ├── firestore.rules    # Database security rules
 ├── security_spec.md   # Security invariants and attack cases
 └── src/
