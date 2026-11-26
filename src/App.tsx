@@ -55,6 +55,8 @@ export default function App() {
 
   const [pendingSubmissions, setPendingSubmissions] = useState<PendingSubmission[]>([]);
   const [approvedMixes, setApprovedMixes] = useState<MixItem[]>([]);
+  const [approvedLoaded, setApprovedLoaded] = useState(false);
+  const hasListenedRef = useRef(false);
 
   const allMixes = useMemo(
     () => [...approvedMixes, ...CURATED_MIXES],
@@ -76,11 +78,12 @@ export default function App() {
   const [currentMix, setCurrentMix] = useState<MixItem>(featuredMix);
   const [playTriggerNonce, setPlayTriggerNonce] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  if (isPlaying) hasListenedRef.current = true;
   const [radioFlow, setRadioFlow] = useState(true);
 
   // Approved mixes load after first render: follow the featured mix until the listener presses play.
   useEffect(() => {
-    if (playTriggerNonce === 0) setCurrentMix(featuredMix);
+    if (playTriggerNonce === 0 && !hasListenedRef.current) setCurrentMix(featuredMix);
   }, [featuredMix, playTriggerNonce]);
   const [queue, setQueue] = useState<MixItem[]>([]);
 
@@ -181,8 +184,10 @@ export default function App() {
           .map((entry) => entry.mix);
 
         setApprovedMixes(items);
+        setApprovedLoaded(true);
       },
       (error) => {
+        setApprovedLoaded(true);
         handleFirestoreError(error, OperationType.LIST, approvedPath);
       }
     );
@@ -792,6 +797,7 @@ export default function App() {
         onClearQueue={() => setQueue([])}
         onOpenDetail={setDetailMix}
         seekRequest={seekRequest}
+        autoStart={approvedLoaded}
       />
     </div>
   );

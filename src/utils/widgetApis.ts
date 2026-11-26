@@ -290,3 +290,43 @@ export async function fetchMixcloudArtwork(cloudcastKey?: string): Promise<strin
   return request;
 }
 
+
+export interface SoundCloudMetadata {
+  title: string;
+  djName: string;
+  creatorProfileUrl: string;
+  coverArt: string;
+  description: string;
+}
+
+// SoundCloud's public oEmbed endpoint. It does not return duration or tags.
+export async function fetchSoundCloudMetadata(url: string): Promise<SoundCloudMetadata | null> {
+  try {
+    const res = await fetch(
+      `https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(url)}`
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      title?: string;
+      description?: string;
+      author_name?: string;
+      author_url?: string;
+      thumbnail_url?: string;
+    };
+    const djName = (data.author_name ?? '').trim();
+    const rawTitle = (data.title ?? '').trim();
+    const suffix = ` by ${djName}`;
+    return {
+      title: djName && rawTitle.endsWith(suffix) ? rawTitle.slice(0, -suffix.length) : rawTitle,
+      djName,
+      creatorProfileUrl: data.author_url ?? '',
+      coverArt: data.thumbnail_url ?? '',
+      // oEmbed descriptions contain HTML; DOMParser extracts the text without running it.
+      description: (
+        new DOMParser().parseFromString(data.description ?? '', 'text/html').body.textContent ?? ''
+      ).trim(),
+    };
+  } catch {
+    return null;
+  }
+}

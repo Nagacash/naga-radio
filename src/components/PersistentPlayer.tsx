@@ -19,6 +19,7 @@ import {
 } from '../utils/widgetApis';
 import { CoverArtwork } from './CoverArtwork';
 import { AudioVisualizerCanvas } from './AudioVisualizerCanvas';
+import { SoundCloudEmbed, SoundCloudControls } from './SoundCloudEmbed';
 
 interface PersistentPlayerProps {
   currentMix: MixItem;
@@ -35,6 +36,8 @@ interface PersistentPlayerProps {
   onClearQueue: () => void;
   onOpenDetail: (mix: MixItem) => void;
   seekRequest: { mixId: string; seconds: number; nonce: number } | null;
+  /** True once the featured mix is known, so autoplay does not start the wrong set. */
+  autoStart: boolean;
 }
 
 export function PersistentPlayer({
@@ -52,7 +55,15 @@ export function PersistentPlayer({
   onClearQueue,
   onOpenDetail,
   seekRequest,
+  autoStart,
 }: PersistentPlayerProps) {
+  const isSoundCloud = currentMix.platform === 'soundcloud';
+  const isSoundCloudRef = useRef(isSoundCloud);
+  isSoundCloudRef.current = isSoundCloud;
+  const [soundCloud, setSoundCloud] = useState<SoundCloudControls | null>(null);
+  const [hasStarted, setHasStarted] = useState(false);
+  const autoStartTriedRef = useRef(false);
+
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const widgetRef = useRef<MixcloudWidgetInstance | null>(null);
 
@@ -95,18 +106,18 @@ export function PersistentPlayer({
         setWidgetError(null);
 
         widget.events.play.on(() => {
-          if (cancelled) return;
+          if (cancelled || isSoundCloudRef.current) return;
           setWidgetError(null);
           onSetPlayingRef.current(true);
         });
 
         widget.events.pause.on(() => {
-          if (cancelled) return;
+          if (cancelled || isSoundCloudRef.current) return;
           onSetPlayingRef.current(false);
         });
 
         widget.events.progress.on((position, duration) => {
-          if (cancelled) return;
+          if (cancelled || isSoundCloudRef.current) return;
           if (Number.isFinite(position)) {
             setElapsedSeconds(position);
           }
@@ -116,7 +127,7 @@ export function PersistentPlayer({
         });
 
         widget.events.ended.on(() => {
-          if (cancelled) return;
+          if (cancelled || isSoundCloudRef.current) return;
           if (radioFlowRef.current) {
             onNextRef.current();
           } else {
@@ -125,7 +136,7 @@ export function PersistentPlayer({
         });
 
         widget.events.error.on(() => {
-          if (cancelled) return;
+          if (cancelled || isSoundCloudRef.current) return;
           onSetPlayingRef.current(false);
           setWidgetError('Stream unavailable in widget — press Play inside the Mixcloud bar or skip set.');
         });
@@ -152,59 +163,91 @@ export function PersistentPlayer({
   }, []);
 
   useEffect(() => {
-    const nextKey = normalizeCloudcastKey(currentMix.cloudcastKey);
+    setElapsedSeconds(0);
+    setDurationSeconds(currentMix.durationSeconds);
+    setWidgetError(null);
+  }, [currentMix.id, currentMix.durationSeconds]);
+
+  useEffect(() => {
     const triggerChanged = playTriggerNonce !== lastHandledTriggerRef.current;
-
-    if (nextKey !== loadedCloudcastKeyRef.current) {
-      setElapsedSeconds(0);
-      setDurationSeconds(currentMix.durationSeconds);
-      setWidgetError(null);
-    }
-
     if (triggerChanged) {
       lastHandledTriggerRef.current = playTriggerNonce;
     }
 
     const widget = widgetRef.current;
-    if (!widget || !widgetReady) return;
+    const mixcloud = widget && widgetReady ? widget : null;
 
+    if (isSoundCloud) {
+      mixcloud?.pause();
+      if (triggerChanged) {
+        if (isPlaying) soundCloud?.play();
+        else soundCloud?.pause();
+      }
+      return;
+    }
+
+    if (!mixcloud) return;
+
+    const nextKey = normalizeCloudcastKey(currentMix.cloudcastKey);
     if (nextKey !== loadedCloudcastKeyRef.current) {
       loadedCloudcastKeyRef.current = nextKey;
       try {
-        // Only autoplay after the listener has pressed play at least once.
-        widget.load(nextKey, playTriggerNonce > 0);
+        // Only autoplay here after a play press; first-visit autoplay is handled below.
+        mixcloud.load(nextKey, playTriggerNonce > 0);
+        autoStartTriedRef.current = false;
       } catch {
         setWidgetError('Could not load Mixcloud set.');
       }
     } else if (triggerChanged) {
       try {
         if (isPlaying) {
-          widget.play();
+          mixcloud.play();
         } else {
-          widget.pause();
+          mixcloud.pause();
         }
       } catch {
         setWidgetError('Click Play directly inside the Mixcloud mini-widget to authorize audio.');
       }
     }
-  }, [currentMix.cloudcastKey, currentMix.durationSeconds, playTriggerNonce, isPlaying, widgetReady]);
+  }, [currentMix.cloudcastKey, isSoundCloud, soundCloud, playTriggerNonce, isPlaying, widgetReady]);
+
+  // A blocked autoplay can briefly report "playing", so wait for the clock to move.
+  useEffect(() => {
+    if (isPlaying && elapsedSeconds > 1) setHasStarted(true);
+  }, [isPlaying, elapsedSeconds]);
+
+  const activeControls = isSoundCloud ? soundCloud : widgetReady ? widgetRef.current : null;
+
+  // First visit: try to start the featured mix. Browsers may block sound until the
+  // visitor taps, in which case the TUNE IN button below stays on screen.
+  useEffect(() => {
+    if (!autoStart || !activeControls || autoStartTriedRef.current || playTriggerNonce > 0) return;
+    const timer = window.setTimeout(() => {
+      autoStartTriedRef.current = true;
+      void activeControls.play();
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [autoStart, activeControls, currentMix.id, playTriggerNonce]);
 
   useEffect(() => {
     if (!seekRequest || seekRequest.mixId !== currentMix.id) return;
     setElapsedSeconds(seekRequest.seconds);
-    const widget = widgetRef.current;
-    if (widget && widgetReady) {
-      try {
-        widget.seek(seekRequest.seconds);
-      } catch {
-        // Ignore seek error while buffering
-      }
+    try {
+      activeControls?.seek(seekRequest.seconds);
+    } catch {
+      // Ignore seek error while buffering
     }
-  }, [seekRequest, currentMix.id, widgetReady]);
+  }, [seekRequest, currentMix.id, activeControls]);
 
   const handleTogglePlay = async () => {
     const widget = widgetRef.current;
     setWidgetError(null);
+
+    if (isSoundCloud) {
+      if (isPlaying) soundCloud?.pause();
+      else soundCloud?.play();
+      return;
+    }
 
     if (widget && widgetReady) {
       try {
@@ -306,6 +349,18 @@ export function PersistentPlayer({
             )}
           </div>
         </div>
+      )}
+
+      {!hasStarted && (
+        <button
+          type="button"
+          disabled={!activeControls}
+          onClick={() => void activeControls?.play()}
+          className="w-full flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] bg-[#22C58B] hover:bg-[#F4C430] disabled:opacity-70 text-[#121316] border-b-2 border-[#121316] font-display text-xs font-extrabold uppercase tracking-[0.06em] cursor-pointer"
+        >
+          <Radio className="w-4 h-4" aria-hidden="true" />
+          {activeControls ? 'Tune in · Start the radio' : 'Warming up the decks…'}
+        </button>
       )}
 
       {/* Optional Error Strip */}
@@ -440,8 +495,25 @@ export function PersistentPlayer({
             height="70"
             frameBorder="0"
             allow="encrypted-media; fullscreen; autoplay; idle-detection; speaker-selection; web-share;"
-            className="w-full h-[70px] block"
+            className={isSoundCloud ? 'hidden' : 'w-full h-[70px] block'}
           />
+          {isSoundCloud && (
+            <SoundCloudEmbed
+              key={currentMix.embedUrl}
+              url={currentMix.embedUrl}
+              title={`SoundCloud Player — ${currentMix.title} by ${currentMix.djName}`}
+              autoPlay={playTriggerNonce > 0 && isPlaying}
+              onReady={setSoundCloud}
+              onPlayingChange={onSetPlaying}
+              onProgress={setElapsedSeconds}
+              onDuration={setDurationSeconds}
+              onEnded={() => (radioFlow ? onNext() : onSetPlaying(false))}
+              onError={() => {
+                onSetPlaying(false);
+                setWidgetError('SoundCloud stream unavailable — try another set.');
+              }}
+            />
+          )}
         </div>
 
         {/* Right Zone: Tabular Timecode, Radio Flow & Queue Controls */}

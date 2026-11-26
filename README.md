@@ -19,7 +19,8 @@
 ## Features
 
 - **Two sources, one player:** a persistent player for Mixcloud and SoundCloud embeds, with a listening queue.
-- **Mix submissions:** DJs sign in with Google and send in a mix. Mixcloud links auto-fill the title, artwork, duration and tags. SoundCloud details are entered by hand.
+- **Radio-style playback:** the newest approved mix is featured and playback moves on to the next set. The site tries to autoplay; where the browser blocks sound, one tap on **Tune In** starts it.
+- **Mix submissions:** DJs sign in with Google and send in a mix. Mixcloud links auto-fill the title, artwork, duration and tags. SoundCloud links auto-fill the title, artist and artwork.
 - **Curator desk:** admins approve or decline pending mixes and can remove published ones.
 - **Email alerts:** each new submission can notify the curator through [Resend](https://resend.com).
 - **Firestore security rules:** deny by default, validated writes, and submissions readable only by their sender and curators.

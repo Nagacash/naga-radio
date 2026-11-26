@@ -13,7 +13,11 @@ import {
   LogOut,
 } from 'lucide-react';
 import { MixItem, MoodGenre, MOOD_GENRES } from '../data/mixes';
-import { fetchMixcloudMetadata, normalizeCloudcastKey } from '../utils/widgetApis';
+import {
+  fetchMixcloudMetadata,
+  fetchSoundCloudMetadata,
+  normalizeCloudcastKey,
+} from '../utils/widgetApis';
 import { clampString, sanitizeTags } from '../firebase';
 import { CoverArtwork } from './CoverArtwork';
 
@@ -162,10 +166,37 @@ export function SubmitModal({
     }
   };
 
-  const runMixcloudAutoFill = async (rawUrl: string) => {
+  const runAutoFill = async (rawUrl: string) => {
     const trimmed = rawUrl.trim();
     if (!trimmed) return;
     const platform = validateSourceUrl(trimmed);
+    if (platform === 'SoundCloud') {
+      setAutoFillLoading(true);
+      setAutoFillNotice(null);
+      lastFetchedUrlRef.current = trimmed;
+      const info = await fetchSoundCloudMetadata(trimmed);
+      // A newer URL was pasted while this one was loading.
+      if (lastFetchedUrlRef.current !== trimmed) return;
+      setAutoFillLoading(false);
+      if (!info) {
+        setAutoFillNotice('Could not read this SoundCloud link — check it is public, or fill details manually.');
+        return;
+      }
+      setMixTitle(info.title);
+      setDjName(info.djName);
+      setCloudcastKey('');
+      setCreatorProfileUrl(info.creatorProfileUrl);
+      setCoverArt(info.coverArt);
+      setDuration('60:00');
+      setDurationSeconds(3600);
+      setTags([]);
+      setGenre(inferGenreFromTags([], info.title));
+      if (!notes.trim() && info.description) {
+        setNotes(info.description.slice(0, 220));
+      }
+      setAutoFillNotice('Auto-filled from SoundCloud');
+      return;
+    }
     if (platform !== 'Mixcloud') {
       setAutoFillNotice(null);
       return;
@@ -205,12 +236,13 @@ export function SubmitModal({
   useEffect(() => {
     const trimmed = mixUrl.trim();
     if (!trimmed || trimmed === lastFetchedUrlRef.current) return;
-    if (validateSourceUrl(trimmed) !== 'Mixcloud') return;
+    const platform = validateSourceUrl(trimmed);
+    if (!platform) return;
     const key = normalizeCloudcastKey(trimmed);
     if (key.split('/').filter(Boolean).length < 2) return;
 
     const timer = window.setTimeout(() => {
-      void runMixcloudAutoFill(trimmed);
+      void runAutoFill(trimmed);
     }, 350);
 
     return () => window.clearTimeout(timer);
@@ -681,7 +713,7 @@ export function SubmitModal({
         ) : (
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
             <p className="text-xs text-[#4B525C] leading-relaxed">
-              Paste a public Mixcloud URL to auto-fill DJ name, show title, artwork, duration, and tags automatically. All submissions require curator approval (
+              Paste a public Mixcloud or SoundCloud URL to auto-fill the DJ name, title and artwork. All submissions require curator approval (
               <a
                 href={`mailto:${SUBMISSION_CONTACT_EMAIL}?subject=Naga%20Radio%20Hub%20Mix%20Submission`}
                 className="font-bold text-[#2E6BFF] underline"
@@ -720,7 +752,7 @@ export function SubmitModal({
             {/* URL Input + Auto-Fill Trigger */}
             <div className="space-y-1.5">
               <span className="block text-[11px] font-mono font-bold uppercase tracking-[0.08em] text-[#121316]">
-                MIXCLOUD OR SOUNDCLOUD URL * (AUTO-FILLS FROM MIXCLOUD)
+                MIXCLOUD OR SOUNDCLOUD URL * (AUTO-FILLS)
               </span>
               <div className="flex gap-2">
                 <input
@@ -733,8 +765,8 @@ export function SubmitModal({
                 />
                 <button
                   type="button"
-                  onClick={() => void runMixcloudAutoFill(mixUrl)}
-                  disabled={autoFillLoading || validateSourceUrl(mixUrl) !== 'Mixcloud'}
+                  onClick={() => void runAutoFill(mixUrl)}
+                  disabled={autoFillLoading || !validateSourceUrl(mixUrl)}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#F4C430] disabled:opacity-50 text-[#121316] border-2 border-[#121316] shadow-[2px_2px_0px_#121316] hover:bg-[#22C58B] font-mono text-xs font-bold uppercase tracking-[0.05em] cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
                 >
                   {autoFillLoading ? (
