@@ -75,6 +75,8 @@ export function PersistentPlayer({
   const switchChainRef = useRef<Promise<unknown>>(Promise.resolve());
   const switchingRef = useRef(false);
   const wantsPlayRef = useRef(false);
+  const startAtRef = useRef(0);
+  const pendingSeekRef = useRef<number | null>(null);
 
   const [widgetReady, setWidgetReady] = useState(false);
   const [widgetError, setWidgetError] = useState<string | null>(null);
@@ -112,6 +114,11 @@ export function PersistentPlayer({
 
         widget.events.play.on(() => {
           if (cancelled || isSoundCloudRef.current || switchingRef.current) return;
+          const pending = pendingSeekRef.current;
+          if (pending !== null) {
+            pendingSeekRef.current = null;
+            void widget.seek(pending);
+          }
           setWidgetError(null);
           onSetPlayingRef.current(true);
         });
@@ -201,17 +208,29 @@ export function PersistentPlayer({
       // Only autoplay here after a play press; first-visit autoplay is handled below.
       wantsPlayRef.current = playTriggerNonce > 0 && isPlaying;
       switchingRef.current = true;
+      startAtRef.current = 0;
+      pendingSeekRef.current = null;
       autoStartTriedRef.current = false;
 
       // One load at a time, so quick clicks cannot overlap inside the widget.
       switchChainRef.current = switchChainRef.current
-        .then(() => switchTrack(mixcloud, nextKey, () => wantsPlayRef.current, isStale))
+        .then(() =>
+          switchTrack(
+            mixcloud,
+            nextKey,
+            () => wantsPlayRef.current,
+            isStale,
+            undefined,
+            () => startAtRef.current
+          )
+        )
         .then((result) => {
           if (isStale()) return;
           switchingRef.current = false;
           if (result === 'playing') {
             onSetPlayingRef.current(true);
           } else if (result === 'loaded') {
+            pendingSeekRef.current = startAtRef.current;
             mixcloud.pause();
             onSetPlayingRef.current(false);
           } else if (result === 'blocked') {
@@ -266,6 +285,11 @@ export function PersistentPlayer({
   useEffect(() => {
     if (!seekRequest || seekRequest.mixId !== currentMix.id) return;
     setElapsedSeconds(seekRequest.seconds);
+    if (switchingRef.current) {
+      // A tracklist time clicked on a new mix: the loader seeks there once it is in.
+      startAtRef.current = seekRequest.seconds;
+      return;
+    }
     try {
       activeControls?.seek(seekRequest.seconds);
     } catch {

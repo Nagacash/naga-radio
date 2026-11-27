@@ -55,3 +55,25 @@ test('pausing while the track loads keeps it stopped', async () => {
   assert.equal(await switchTrack(widget, '/a/', () => wantsPlay, () => false, wait), 'loaded');
   assert.equal(widget.plays(), 0);
 });
+
+test('a new track starts at the requested position', async () => {
+  for (const seconds of [0, 90]) {
+    const seeks: number[] = [];
+    const widget = { ...fakeWidget(1), seek: async (to: number) => void seeks.push(to) };
+    await switchTrack(widget, '/a/', () => true, () => false, wait, () => seconds);
+    assert.deepEqual(seeks, [seconds]);
+  }
+});
+
+test('a show that refuses seeking still plays', async () => {
+  const widget = { ...fakeWidget(0), seek: async () => Promise.reject(new Error('no seek')) };
+  widget.getIsPaused = async () => false;
+  assert.equal(await switchTrack(widget, '/a/', () => true, () => false, wait), 'playing');
+});
+
+test('does not seek a track that is not playing yet', async () => {
+  const seeks: number[] = [];
+  const widget = { ...fakeWidget(1), seek: async (to: number) => void seeks.push(to) };
+  await switchTrack(widget, '/a/', () => false, () => false, wait);
+  assert.deepEqual(seeks, []);
+});
