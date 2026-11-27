@@ -17,6 +17,7 @@ import {
   MixcloudWidgetInstance,
   normalizeCloudcastKey,
 } from '../utils/widgetApis';
+import { switchTrack } from '../../shared/trackSwitch';
 import { CoverArtwork } from './CoverArtwork';
 import { AudioVisualizerCanvas } from './AudioVisualizerCanvas';
 import { SoundCloudEmbed, SoundCloudControls } from './SoundCloudEmbed';
@@ -70,6 +71,10 @@ export function PersistentPlayer({
   const initialIframeSrcRef = useRef<string>(buildMixcloudEmbedSrc(currentMix.cloudcastKey));
   const loadedCloudcastKeyRef = useRef<string>(normalizeCloudcastKey(currentMix.cloudcastKey));
   const lastHandledTriggerRef = useRef<number>(0);
+  const switchTokenRef = useRef(0);
+  const switchChainRef = useRef<Promise<unknown>>(Promise.resolve());
+  const switchingRef = useRef(false);
+  const wantsPlayRef = useRef(false);
 
   const [widgetReady, setWidgetReady] = useState(false);
   const [widgetError, setWidgetError] = useState<string | null>(null);
@@ -106,13 +111,14 @@ export function PersistentPlayer({
         setWidgetError(null);
 
         widget.events.play.on(() => {
-          if (cancelled || isSoundCloudRef.current) return;
+          if (cancelled || isSoundCloudRef.current || switchingRef.current) return;
           setWidgetError(null);
           onSetPlayingRef.current(true);
         });
 
         widget.events.pause.on(() => {
-          if (cancelled || isSoundCloudRef.current) return;
+          // Mixcloud emits stray play and pause events while swapping tracks.
+          if (cancelled || isSoundCloudRef.current || switchingRef.current) return;
           onSetPlayingRef.current(false);
         });
 
@@ -140,14 +146,6 @@ export function PersistentPlayer({
           onSetPlayingRef.current(false);
           setWidgetError('Stream unavailable in widget — press Play inside the Mixcloud bar or skip set.');
         });
-
-        const targetKey = normalizeCloudcastKey(currentMix.cloudcastKey);
-        if (targetKey !== loadedCloudcastKeyRef.current) {
-          loadedCloudcastKeyRef.current = targetKey;
-          await widget.load(targetKey, lastHandledTriggerRef.current > 0);
-        } else if (lastHandledTriggerRef.current > 0) {
-          await widget.play();
-        }
       } catch {
         if (!cancelled) {
           setWidgetError('Unable to initialize Mixcloud Widget API.');
@@ -170,35 +168,70 @@ export function PersistentPlayer({
 
   useEffect(() => {
     const triggerChanged = playTriggerNonce !== lastHandledTriggerRef.current;
-    if (triggerChanged) {
-      lastHandledTriggerRef.current = playTriggerNonce;
-    }
-
     const widget = widgetRef.current;
     const mixcloud = widget && widgetReady ? widget : null;
 
     if (isSoundCloud) {
+      if (switchingRef.current) {
+        switchTokenRef.current++;
+        switchingRef.current = false;
+        loadedCloudcastKeyRef.current = '';
+      }
       mixcloud?.pause();
-      if (triggerChanged) {
-        if (isPlaying) soundCloud?.play();
-        else soundCloud?.pause();
+      // Keep the click pending until the SoundCloud widget exists.
+      if (triggerChanged && soundCloud) {
+        lastHandledTriggerRef.current = playTriggerNonce;
+        if (isPlaying) soundCloud.play();
+        else soundCloud.pause();
       }
       return;
     }
 
+    // Keep the click pending until the Mixcloud widget is ready.
     if (!mixcloud) return;
+    if (triggerChanged) {
+      lastHandledTriggerRef.current = playTriggerNonce;
+    }
 
     const nextKey = normalizeCloudcastKey(currentMix.cloudcastKey);
     if (nextKey !== loadedCloudcastKeyRef.current) {
       loadedCloudcastKeyRef.current = nextKey;
-      try {
-        // Only autoplay here after a play press; first-visit autoplay is handled below.
-        mixcloud.load(nextKey, playTriggerNonce > 0);
-        autoStartTriedRef.current = false;
-      } catch {
-        setWidgetError('Could not load Mixcloud set.');
-      }
+      const token = ++switchTokenRef.current;
+      const isStale = () => token !== switchTokenRef.current;
+      // Only autoplay here after a play press; first-visit autoplay is handled below.
+      wantsPlayRef.current = playTriggerNonce > 0 && isPlaying;
+      switchingRef.current = true;
+      autoStartTriedRef.current = false;
+
+      // One load at a time, so quick clicks cannot overlap inside the widget.
+      switchChainRef.current = switchChainRef.current
+        .then(() => switchTrack(mixcloud, nextKey, () => wantsPlayRef.current, isStale))
+        .then((result) => {
+          if (isStale()) return;
+          switchingRef.current = false;
+          if (result === 'playing') {
+            onSetPlayingRef.current(true);
+          } else if (result === 'loaded') {
+            mixcloud.pause();
+            onSetPlayingRef.current(false);
+          } else if (result === 'blocked') {
+            onSetPlayingRef.current(false);
+            setWidgetError('Playback did not start. Tap ▶ on the Mixcloud bar below.');
+          } else if (result === 'failed') {
+            loadedCloudcastKeyRef.current = '';
+            onSetPlayingRef.current(false);
+            setWidgetError('Could not load this set. Tap play to try again.');
+          }
+        })
+        .catch(() => {
+          if (!isStale()) switchingRef.current = false;
+        });
     } else if (triggerChanged) {
+      if (switchingRef.current) {
+        // The loader applies this once the new track is in.
+        wantsPlayRef.current = isPlaying;
+        return;
+      }
       try {
         if (isPlaying) {
           mixcloud.play();
@@ -224,7 +257,8 @@ export function PersistentPlayer({
     if (!autoStart || !activeControls || autoStartTriedRef.current || playTriggerNonce > 0) return;
     const timer = window.setTimeout(() => {
       autoStartTriedRef.current = true;
-      void activeControls.play();
+      if (switchingRef.current) wantsPlayRef.current = true;
+      else void activeControls.play();
     }, 600);
     return () => window.clearTimeout(timer);
   }, [autoStart, activeControls, currentMix.id, playTriggerNonce]);
@@ -246,6 +280,13 @@ export function PersistentPlayer({
     if (isSoundCloud) {
       if (isPlaying) soundCloud?.pause();
       else soundCloud?.play();
+      return;
+    }
+
+    // While a set is loading, just record the choice; the loader applies it.
+    if (switchingRef.current) {
+      wantsPlayRef.current = !isPlaying;
+      onSetPlaying(!isPlaying);
       return;
     }
 
@@ -355,7 +396,10 @@ export function PersistentPlayer({
         <button
           type="button"
           disabled={!activeControls}
-          onClick={() => void activeControls?.play()}
+          onClick={() => {
+            if (switchingRef.current) wantsPlayRef.current = true;
+            else void activeControls?.play();
+          }}
           className="w-full flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] bg-[#22C58B] hover:bg-[#F4C430] disabled:opacity-70 text-[#121316] border-b-2 border-[#121316] font-display text-xs font-extrabold uppercase tracking-[0.06em] cursor-pointer"
         >
           <Radio className="w-4 h-4" aria-hidden="true" />
